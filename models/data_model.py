@@ -1,19 +1,22 @@
-"""Model data dasar: Vehicle, Slot, WaitingEntry, konstanta, dan helper umum."""
-from dataclasses import dataclass
-from datetime import datetime
-from typing import Optional
+"""Model data dasar menggunakan class biasa."""
 
 CATEGORIES = ("mobil", "motor")
-TARIF_PER_JAM = {"mobil": 5000, "motor": 2000}  # tarif sederhana per jam (dibulatkan ke atas)
+
+TARIF_PER_JAM = {
+    "mobil": 5000,
+    "motor": 2000
+}
 
 
 def normalize_plate(plate):
-    """Rapikan plat nomor: hapus spasi, huruf kapital, validasi karakter."""
     cleaned = "".join(str(plate).split()).upper()
+
     if not cleaned:
         raise ValueError("Plat nomor tidak boleh kosong.")
+
     if not cleaned.isalnum():
         raise ValueError("Plat nomor hanya boleh berisi huruf dan angka.")
+
     return cleaned
 
 
@@ -21,31 +24,27 @@ def rupiah(amount):
     return "Rp" + f"{amount:,}".replace(",", ".")
 
 
-@dataclass
 class Vehicle:
-    plate: str
-    category: str
+    def __init__(self, plate, category):
+        self.plate = normalize_plate(plate)
+        self.category = str(category).strip().lower()
 
-    def __post_init__(self):
-        self.plate = normalize_plate(self.plate)
-        self.category = str(self.category).strip().lower()
         if self.category not in CATEGORIES:
-            raise ValueError(f"Kategori harus salah satu dari: {', '.join(CATEGORIES)}.")
+            raise ValueError("Kategori kendaraan tidak valid.")
 
 
-@dataclass
 class Slot:
-    slot_id: str
-    zone: str
-    category: str
-    plate: Optional[str] = None
+    def __init__(self, slot_id, zone, category, plate=None):
+        self.slot_id = slot_id
+        self.zone = zone
+        self.category = category
+        self.plate = plate
 
-    @property
     def is_free(self):
         return self.plate is None
 
 
-@dataclass
 class WaitingEntry:
-    vehicle: Vehicle
-    arrival_time: datetime
+    def __init__(self, vehicle, arrival_time):
+        self.vehicle = vehicle
+        self.arrival_time = arrival_time
